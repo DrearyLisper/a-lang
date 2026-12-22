@@ -16,6 +16,9 @@ import Data.Text (Text)
 import Text.Megaparsec
 import Text.Megaparsec.Char
 import qualified Text.Megaparsec.Char.Lexer as L
+import System.Environment (getArgs)
+import qualified Data.Text.IO as IO
+
 
 type Parser = Parsec Void Text
 
@@ -112,6 +115,16 @@ statement =
         val <- (between (symbol "(") (symbol ")") expression)
         pure $ Print val)
 
+program :: Parser [Statement]
+program = between sc eof (many statement)
+
 main :: IO ()
 main = do
-    print "Hello, world"
+    args <- getArgs
+    run args
+    where 
+        run (filename:_) = do
+                            content <- IO.readFile $ filename
+                            print $ parse program filename content
+        run [] = print ("Specify filename to interpret" :: Text)
+    
